@@ -76,6 +76,32 @@ test('close notification', async () => {
   expect(screen.queryByText(/example/i)).not.toBeInTheDocument();
 });
 
+test('hides a dismissed toast when animations are disabled', async () => {
+  render(
+    <>
+      <style>{'.no-animations * { animation: none !important; }'}</style>
+      <Toaster containerClassName="no-animations" />
+    </>
+  );
+
+  await act(async () => {
+    toast('Changes saved', { id: 'saved' });
+  });
+
+  const message = screen.getByText('Changes saved');
+  expect(message).toBeVisible();
+
+  await act(async () => {
+    toast.dismiss('saved');
+  });
+
+  expect(message).toBeInTheDocument();
+  expect(message).not.toBeVisible();
+
+  waitTime(REMOVE_DELAY);
+  expect(message).not.toBeInTheDocument();
+});
+
 test('promise toast', async () => {
   const WAIT_DELAY = 1000;
 
