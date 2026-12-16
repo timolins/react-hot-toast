@@ -66,6 +66,7 @@ const getAnimationStyle = (
     : [enterAnimation(factor), exitAnimation(factor)];
 
   return {
+    opacity: visible ? undefined : 0,
     animation: visible
       ? `${keyframes(enter)} 0.35s cubic-bezier(.21,1.02,.73,1) forwards`
       : `${keyframes(exit)} 0.4s forwards cubic-bezier(.06,.71,.55,1)`,
