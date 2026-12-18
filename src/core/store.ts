@@ -119,17 +119,24 @@ export const reducer = (state: ToasterState, action: Action): ToasterState => {
         pausedAt: action.time,
       };
 
-    case ActionType.END_PAUSE:
-      const diff = action.time - (state.pausedAt || 0);
+    case ActionType.END_PAUSE: {
+      if (state.pausedAt === undefined) {
+        return state;
+      }
+
+      const pausedAt = state.pausedAt;
 
       return {
         ...state,
         pausedAt: undefined,
         toasts: state.toasts.map((t) => ({
           ...t,
-          pauseDuration: t.pauseDuration + diff,
+          pauseDuration:
+            t.pauseDuration +
+            Math.max(0, action.time - Math.max(pausedAt, t.createdAt)),
         })),
       };
+    }
   }
 };
 
@@ -212,13 +219,13 @@ export const useStore = (
     ...toastOptions[t.type],
     ...t,
     removeDelay:
-      t.removeDelay ||
-      toastOptions[t.type]?.removeDelay ||
+      t.removeDelay ??
+      toastOptions[t.type]?.removeDelay ??
       toastOptions?.removeDelay,
     duration:
-      t.duration ||
-      toastOptions[t.type]?.duration ||
-      toastOptions?.duration ||
+      t.duration ??
+      toastOptions[t.type]?.duration ??
+      toastOptions?.duration ??
       defaultTimeouts[t.type],
     style: {
       ...toastOptions.style,
