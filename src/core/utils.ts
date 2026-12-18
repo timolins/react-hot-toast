@@ -5,15 +5,13 @@ export const genId = (() => {
   };
 })();
 
-export const prefersReducedMotion = (() => {
-  // Cache result
-  let shouldReduceMotion: boolean | undefined = undefined;
+export const prefersReducedMotion = () => {
+  if (
+    typeof window === 'undefined' ||
+    typeof window.matchMedia !== 'function'
+  ) {
+    return false;
+  }
 
-  return () => {
-    if (shouldReduceMotion === undefined && typeof window !== 'undefined') {
-      const mediaQuery = matchMedia('(prefers-reduced-motion: reduce)');
-      shouldReduceMotion = !mediaQuery || mediaQuery.matches;
-    }
-    return shouldReduceMotion;
-  };
-})();
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+};

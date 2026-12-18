@@ -19,23 +19,37 @@ const ToastWrapper = ({
   onHeightUpdate,
   children,
 }: ToastWrapperProps) => {
+  const observerRef = React.useRef<MutationObserver | null>(null);
+
   const ref = React.useCallback(
     (el: HTMLElement | null) => {
+      observerRef.current?.disconnect();
+      observerRef.current = null;
+
       if (el) {
         const updateHeight = () => {
           const height = el.getBoundingClientRect().height;
           onHeightUpdate(id, height);
         };
         updateHeight();
-        new MutationObserver(updateHeight).observe(el, {
+        const observer = new MutationObserver(updateHeight);
+        observer.observe(el, {
           subtree: true,
           childList: true,
           characterData: true,
         });
+        observerRef.current = observer;
       }
     },
     [id, onHeightUpdate]
   );
+
+  React.useEffect(() => {
+    return () => {
+      observerRef.current?.disconnect();
+      observerRef.current = null;
+    };
+  }, []);
 
   return (
     <div ref={ref} className={className} style={style}>

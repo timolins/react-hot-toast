@@ -119,7 +119,12 @@ toast.promise = <T>(
   const id = toast.loading(msgs.loading, { ...opts, ...opts?.loading });
 
   if (typeof promise === 'function') {
-    promise = promise();
+    try {
+      promise = promise();
+    } catch (e) {
+      toast.dismiss(id);
+      throw e;
+    }
   }
 
   promise

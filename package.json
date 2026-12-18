@@ -38,6 +38,7 @@
     "start": "tsup --watch",
     "build": "tsup",
     "test": "jest --runInBand",
+    "typecheck": "tsc --noEmit",
     "setup": "pnpm i && cd site && pnpm i && cd .. && pnpm run link",
     "link": "pnpm link ./site/node_modules/react && pnpm link ./site/node_modules/react-dom",
     "size": "size-limit"

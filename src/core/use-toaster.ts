@@ -1,5 +1,5 @@
 import { useEffect, useCallback, useRef } from 'react';
-import { createDispatch, ActionType, useStore, dispatch } from './store';
+import { createDispatch, ActionType, useStore } from './store';
 import { toast } from './toast';
 import { DefaultToastOptions, Toast, ToastPosition } from './types';
 
@@ -13,6 +13,8 @@ export const useToaster = (
   const toastTimeouts = useRef(
     new Map<Toast['id'], ReturnType<typeof setTimeout>>()
   ).current;
+
+  const dispatch = useCallback(createDispatch(toasterId), [toasterId]);
 
   const addToRemoveQueue = useCallback(
     (toastId: string, removeDelay = REMOVE_DELAY) => {
@@ -30,7 +32,7 @@ export const useToaster = (
 
       toastTimeouts.set(toastId, timeout);
     },
-    []
+    [dispatch, toastTimeouts]
   );
 
   useEffect(() => {
@@ -49,7 +51,7 @@ export const useToaster = (
 
       if (durationLeft < 0) {
         if (t.visible) {
-          toast.dismiss(t.id);
+          toast.dismiss(t.id, toasterId);
         }
         return;
       }
@@ -60,8 +62,6 @@ export const useToaster = (
       timeouts.forEach((timeout) => timeout && clearTimeout(timeout));
     };
   }, [toasts, pausedAt, toasterId]);
-
-  const dispatch = useCallback(createDispatch(toasterId), [toasterId]);
 
   const startPause = useCallback(() => {
     dispatch({
